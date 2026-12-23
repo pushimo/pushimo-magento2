@@ -1,0 +1,74 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$account = $view->getAccount();
+$pause = $view->getPause();
+$phones = $view->countPhones();
+$percent = $view->getUsedPercent();
+$disabled = $view->canEdit() ? '' : ' disabled';
+?>
+<?php if ($pause !== null): ?>
+    <div class="pu-alert">
+        <svg class="pu-i" aria-hidden="true"><use href="#pu-alert"/></svg>
+        <p><?= $escaper->escapeHtml($view->getErrorText($pause)) ?></p>
+        <?php if ($pause === 'quota'): ?>
+            <a class="pu-btn pu-btn--ghost" href="<?= $escaper->escapeUrl($view->getLink('pricing')) ?>" target="_blank" rel="noopener noreferrer"><span><?= $escaper->escapeHtml(__('See plans')) ?></span></a>
+        <?php elseif ($pause === 'suspended'): ?>
+            <a class="pu-btn pu-btn--ghost" href="<?= $escaper->escapeUrl($view->getLink('support')) ?>" target="_blank" rel="noopener noreferrer"><span><?= $escaper->escapeHtml(__('Contact support')) ?></span></a>
+        <?php else: ?>
+            <button type="button" class="pu-btn pu-btn--ghost" data-pu-action="start"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Connect again')) ?></span></button>
+        <?php endif; ?>
+    </div>
+<?php elseif (!$phones): ?>
+    <div class="pu-card">
+        <h3><?= $escaper->escapeHtml(__('Last step: link your phone')) ?></h3>
+        <ol class="pu-steps">
+            <li><strong><?= $escaper->escapeHtml(__('Install the app')) ?></strong><a href="<?= $escaper->escapeUrl($view->getLink('app')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Get the Pushimo app')) ?></a></li>
+            <li><strong><?= $escaper->escapeHtml(__('Enter your User Key')) ?></strong><a href="<?= $escaper->escapeUrl($view->getLink('user_key')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Show my User Key')) ?></a></li>
+            <li><strong><?= $escaper->escapeHtml(__('Send a test')) ?></strong><?= $escaper->escapeHtml(__('Use the button at the top of this page.')) ?></li>
+        </ol>
+    </div>
+<?php endif; ?>
+<?php if ($view->isCronMissing()): ?>
+    <div class="pu-alert">
+        <svg class="pu-i" aria-hidden="true"><use href="#pu-alert"/></svg>
+        <p><?= $escaper->escapeHtml($view->isInstant()
+            ? __('Magento\'s cron is not running. New alerts still arrive, but retries, quiet hours and the daily summary need it. Ask your developer or host to turn it on.')
+            : __('Magento\'s cron is not running, so no alert can be sent. Ask your developer or host to turn it on.')) ?></p>
+    </div>
+<?php endif; ?>
+<div class="pu-stats">
+    <div class="pu-stat">
+        <span><?= $escaper->escapeHtml(__('Notifications this month')) ?></span>
+        <strong><?= $escaper->escapeHtml($view->formatNumber((int) ($account['used'] ?? 0))) ?><?php if (!empty($account['limit'])): ?> <small>/ <?= $escaper->escapeHtml($view->formatNumber((int) $account['limit'])) ?></small><?php endif; ?></strong>
+        <svg class="pu-meter<?= $percent >= 80 ? ' is-high' : '' ?>" viewBox="0 0 100 6" preserveAspectRatio="none" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int) $percent ?>" aria-label="<?= $escaper->escapeHtmlAttr(__('Notifications this month')) ?>"><rect width="<?= (int) $percent ?>" height="6"/></svg>
+        <em><?php if (!empty($account['reset'])): ?><?= $escaper->escapeHtml(__('Resets on %1', $view->formatTime((int) $account['reset'], false))) ?><?php endif; ?></em>
+    </div>
+    <div class="pu-stat">
+        <span><?= $escaper->escapeHtml(__('Phones ready')) ?></span>
+        <strong><?= (int) $phones ?></strong>
+        <em><?php if ($phones): ?><?= $escaper->escapeHtml(__('Receiving notifications')) ?><?php else: ?><a href="<?= $escaper->escapeUrl($view->getLink('user_key')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Link your first phone')) ?></a><?php endif; ?></em>
+    </div>
+    <div class="pu-stat">
+        <span><?= $escaper->escapeHtml(__('Alerts turned on')) ?></span>
+        <strong data-pu-count><?= (int) $view->countOn() ?></strong>
+        <em><button type="button" class="pu-text" data-pu-go="notifications"><?= $escaper->escapeHtml(__('Choose alerts')) ?></button></em>
+    </div>
+    <div class="pu-stat">
+        <span><?= $escaper->escapeHtml(__('Plan')) ?></span>
+        <strong><?= $escaper->escapeHtml(($account['plan'] ?? '') ?: '–') ?></strong>
+        <em><?php if (empty($account['paid'])): ?><a href="<?= $escaper->escapeUrl($view->getLink('pricing')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('See plans')) ?></a><?php else: ?><?= $escaper->escapeHtml($account['name'] ?? '') ?><?php endif; ?></em>
+    </div>
+</div>

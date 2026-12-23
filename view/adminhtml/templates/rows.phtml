@@ -1,0 +1,41 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var array $rows */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$canEdit = $view->canEdit();
+?>
+<ul class="pu-rows">
+    <?php foreach ($rows as $row): ?>
+        <li>
+            <span class="pu-event__icon"><svg class="pu-i" aria-hidden="true"><use href="#pu-<?= $escaper->escapeHtmlAttr($row['icon']) ?>"/></svg></span>
+            <div class="pu-rows__main">
+                <strong title="<?= $escaper->escapeHtmlAttr($row['title']) ?>"><?= $escaper->escapeHtml($row['title']) ?></strong>
+                <span title="<?= $escaper->escapeHtmlAttr($row['detail']) ?>"><?= $escaper->escapeHtml($row['event']) ?><?php if ((string) $row['detail'] !== ''): ?> · <?= $escaper->escapeHtml($row['detail']) ?><?php endif; ?></span>
+            </div>
+            <time><?= $escaper->escapeHtml($row['date']) ?></time>
+            <?php if ($row['status'] === 'sent'): ?>
+                <span class="pu-pill pu-pill--ok"><?= $escaper->escapeHtml(__('Sent')) ?></span>
+            <?php elseif ($row['status'] === 'waiting'): ?>
+                <span class="pu-pill"><?= $escaper->escapeHtml(__('Waiting')) ?></span>
+            <?php elseif ($row['status'] === 'blocked'): ?>
+                <span class="pu-pill pu-pill--warn"><?= $escaper->escapeHtml(__('Limit reached')) ?></span>
+            <?php elseif ($row['can_retry'] && $canEdit): ?>
+                <button type="button" class="pu-pill pu-pill--bad" data-pu-action="retry" data-id="<?= (int) $row['id'] ?>"><?= $escaper->escapeHtml(__('Send again')) ?></button>
+            <?php else: ?>
+                <span class="pu-pill pu-pill--bad"><?= $escaper->escapeHtml(__('Failed')) ?></span>
+            <?php endif; ?>
+        </li>
+    <?php endforeach; ?>
+</ul>

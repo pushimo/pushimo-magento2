@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="pushimo_setting" resource="default" engine="innodb" comment="Pushimo settings per website (0 = all websites)">
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="40" comment="Name"/>
+        <column xsi:type="text" name="value" nullable="true" comment="Value"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="website_id"/>
+            <column name="name"/>
+        </constraint>
+    </table>
+    <table name="pushimo_notification" resource="default" engine="innodb" comment="Pushimo sending queue and history">
+        <column xsi:type="int" name="notification_id" unsigned="true" nullable="false" identity="true" comment="Notification ID"/>
+        <column xsi:type="smallint" name="website_id" unsigned="true" nullable="false" comment="Website ID"/>
+        <column xsi:type="varchar" name="event" nullable="false" length="40" comment="Event"/>
+        <column xsi:type="varchar" name="title" nullable="false" length="255" comment="Title"/>
+        <column xsi:type="text" name="payload" nullable="true" comment="Text to send, removed once sent"/>
+        <column xsi:type="varchar" name="unique_key" nullable="false" length="40" comment="One row per event"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="10" comment="Status"/>
+        <column xsi:type="varchar" name="error" nullable="false" length="60" default="" comment="Error code"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts"/>
+        <column xsi:type="int" name="merged" unsigned="true" nullable="false" default="0" comment="Events in this summary"/>
+        <column xsi:type="smallint" name="devices" unsigned="true" nullable="true" comment="Devices reached"/>
+        <column xsi:type="varchar" name="claim" nullable="false" length="16" default="" comment="Process that is sending"/>
+        <column xsi:type="int" name="next_attempt" unsigned="true" nullable="false" default="0" comment="Send at (Unix time)"/>
+        <column xsi:type="int" name="created_at" unsigned="true" nullable="false" comment="Created at (Unix time)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="notification_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="PUSHIMO_NOTIFICATION_UNIQUE_KEY">
+            <column name="unique_key"/>
+        </constraint>
+        <index referenceId="PUSHIMO_NOTIFICATION_STATUS_NEXT_ATTEMPT" indexType="btree">
+            <column name="status"/>
+            <column name="next_attempt"/>
+        </index>
+        <index referenceId="PUSHIMO_NOTIFICATION_EVENT_WEBSITE_ID_CREATED_AT" indexType="btree">
+            <column name="event"/>
+            <column name="website_id"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+</schema>

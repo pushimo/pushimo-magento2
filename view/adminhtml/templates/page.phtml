@@ -1,0 +1,75 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$connected = $view->isConnected();
+$disabled = $view->canEdit() ? '' : ' disabled';
+$result = $view->getResult();
+$websites = $view->getWebsites();
+?>
+<div class="pushimo" id="pushimo" data-mage-init='<?= /* @noEscape */ $view->getScriptOptions() ?>'>
+    <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::icons.phtml')) ?>
+
+    <header class="pu-top">
+        <div class="pu-brand">
+            <svg class="pu-logo" aria-hidden="true"><use href="#pu-logo"/></svg>
+            <div>
+                <strong>Pushimo</strong>
+                <div data-pu-part="badge"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::badge.phtml')) ?></div>
+            </div>
+        </div>
+        <div class="pu-top__actions">
+            <?php if ($websites): ?>
+                <label class="pu-scope">
+                    <span><?= $escaper->escapeHtml(__('Settings for')) ?></span>
+                    <select class="pu-input" data-pu-scope>
+                        <?php foreach ($websites as $website): ?>
+                            <option value="<?= $escaper->escapeUrl($website['url']) ?>"<?= $website['on'] ? ' selected' : '' ?>><?= $escaper->escapeHtml($website['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <?php if ($connected): ?>
+                <button type="button" class="pu-btn pu-btn--primary" data-pu-action="test"<?= /* @noEscape */ $disabled ?>>
+                    <svg class="pu-i" aria-hidden="true"><use href="#pu-bell"/></svg>
+                    <span><?= $escaper->escapeHtml(__('Send test notification')) ?></span>
+                </button>
+            <?php endif; ?>
+        </div>
+    </header>
+
+    <?php if ($view->getWebsiteId() > 0): ?>
+        <p class="pu-own" data-pu-own<?= $view->isCustomized() ? '' : ' hidden' ?>>
+            <?= $escaper->escapeHtml(__('This website has its own settings.')) ?>
+            <button type="button" class="pu-text" data-pu-action="reset" data-confirm="<?= $escaper->escapeHtmlAttr(__('Use the settings of all websites here again?')) ?>"<?= /* @noEscape */ $disabled ?>><?= $escaper->escapeHtml(__('Use the settings of all websites')) ?></button>
+        </p>
+    <?php endif; ?>
+
+    <div class="pu-notice" data-pu-notice role="status" aria-live="polite" data-tone="<?= $result && !$result['ok'] ? 'danger' : 'success' ?>"<?= $result ? '' : ' hidden' ?>>
+        <span data-pu-notice-text><?= $escaper->escapeHtml($result ? $result['text'] : '') ?></span>
+        <button type="button" class="pu-x" data-pu-close aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"><svg class="pu-i" aria-hidden="true"><use href="#pu-close"/></svg></button>
+    </div>
+
+    <?php if ($connected): ?>
+        <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::dashboard.phtml')) ?>
+    <?php else: ?>
+        <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::connect.phtml')) ?>
+    <?php endif; ?>
+
+    <footer class="pu-foot">
+        <span>Pushimo <?= $escaper->escapeHtml($view->getVersion()) ?></span>
+        <a href="<?= $escaper->escapeUrl($view->getLink('docs')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Documentation')) ?></a>
+        <a href="<?= $escaper->escapeUrl($view->getLink('support')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Support')) ?></a>
+    </footer>
+</div>

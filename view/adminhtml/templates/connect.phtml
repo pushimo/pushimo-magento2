@@ -1,0 +1,45 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$disabled = $view->canEdit() ? '' : ' disabled';
+?>
+<div class="pu-connect">
+    <section class="pu-card pu-connect__main">
+        <h2><?= $escaper->escapeHtml(__('Your shop, on your phone')) ?></h2>
+        <p class="pu-lede"><?= $escaper->escapeHtml(__('Get a push notification for each new order, failed checkout, customer message and low stock. Connecting is free and takes about a minute.')) ?></p>
+
+        <button type="button" class="pu-btn pu-btn--primary pu-btn--lg" data-pu-action="start"<?= /* @noEscape */ $disabled ?>>
+            <svg class="pu-i" aria-hidden="true"><use href="#pu-link"/></svg>
+            <span><?= $escaper->escapeHtml(__('Connect to Pushimo')) ?></span>
+        </button>
+        <p class="pu-help"><?= $escaper->escapeHtml(__('You log in or sign up on pushimo.com, approve this shop, and come straight back here.')) ?></p>
+
+        <details class="pu-manual">
+            <summary><?= $escaper->escapeHtml(__('Connect with an API key instead')) ?></summary>
+            <form data-pu-form="connect" autocomplete="off">
+                <label for="pu-key"><?= $escaper->escapeHtml(__('API key')) ?></label>
+                <div class="pu-row">
+                    <input type="password" id="pu-key" name="api_key" class="pu-input" placeholder="pak_live_…" spellcheck="false" autocomplete="new-password" required<?= /* @noEscape */ $disabled ?>>
+                    <button type="submit" class="pu-btn pu-btn--ghost"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Connect')) ?></span></button>
+                </div>
+                <p class="pu-help">
+                    <a href="<?= $escaper->escapeUrl($view->getLink('keys')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Copy a key from your Pushimo dashboard')) ?></a>
+                    <?= $escaper->escapeHtml(__('It is stored encrypted and never shown again.')) ?>
+                </p>
+            </form>
+        </details>
+    </section>
+    <aside class="pu-connect__side"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::phone.phtml')) ?></aside>
+</div>

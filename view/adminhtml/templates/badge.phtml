@@ -1,0 +1,23 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+?>
+<?php if (!$view->isConnected()): ?>
+    <span class="pu-badge"><i></i><?= $escaper->escapeHtml(__('Not connected')) ?></span>
+<?php elseif ($view->getPause() !== null): ?>
+    <span class="pu-badge pu-badge--warn"><i></i><?= $escaper->escapeHtml(__('Paused')) ?></span>
+<?php else: ?>
+    <span class="pu-badge pu-badge--on"><i></i><?= $escaper->escapeHtml(__('Connected')) ?></span>
+<?php endif; ?>

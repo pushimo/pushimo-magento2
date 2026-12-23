@@ -1,0 +1,43 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$history = $view->getHistory();
+$filter = $history['problems'] ? 'problem' : 'all';
+$block->assign('rows', $history['rows']);
+?>
+<div class="pu-card__head">
+    <div class="pu-seg" role="group" aria-label="<?= $escaper->escapeHtmlAttr(__('Filter')) ?>">
+        <button type="button" data-pu-history="all" aria-pressed="<?= $history['problems'] ? 'false' : 'true' ?>"><?= $escaper->escapeHtml(__('All')) ?></button>
+        <button type="button" data-pu-history="problem" aria-pressed="<?= $history['problems'] ? 'true' : 'false' ?>"><?= $escaper->escapeHtml(__('Not delivered')) ?></button>
+    </div>
+    <?php if ($history['total'] && $view->canEdit()): ?>
+        <button type="button" class="pu-text" data-pu-action="clear" data-confirm="<?= $escaper->escapeHtmlAttr(__('Clear the notification history?')) ?>"><?= $escaper->escapeHtml(__('Clear history')) ?></button>
+    <?php endif; ?>
+</div>
+<?php if ($history['rows']): ?>
+    <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::rows.phtml')) ?>
+    <?php if ($history['pages'] > 1): ?>
+        <div class="pu-pager">
+            <button type="button" class="pu-btn pu-btn--ghost" data-pu-history="<?= $escaper->escapeHtmlAttr($filter) ?>" data-page="<?= (int) $history['page'] - 1 ?>"<?= $history['page'] <= 1 ? ' disabled' : '' ?>><span><?= $escaper->escapeHtml(__('Newer')) ?></span></button>
+            <span><?= (int) $history['page'] ?> / <?= (int) $history['pages'] ?></span>
+            <button type="button" class="pu-btn pu-btn--ghost" data-pu-history="<?= $escaper->escapeHtmlAttr($filter) ?>" data-page="<?= (int) $history['page'] + 1 ?>"<?= $history['page'] >= $history['pages'] ? ' disabled' : '' ?>><span><?= $escaper->escapeHtml(__('Older')) ?></span></button>
+        </div>
+    <?php endif; ?>
+<?php else: ?>
+    <div class="pu-empty">
+        <svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg>
+        <strong><?= $escaper->escapeHtml($history['problems'] ? __('Everything was delivered') : __('Nothing sent yet')) ?></strong>
+    </div>
+<?php endif; ?>

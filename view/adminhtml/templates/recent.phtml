@@ -1,0 +1,27 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$rows = $view->getHistory(5)['rows'];
+$block->assign('rows', $rows);
+?>
+<?php if ($rows): ?>
+    <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::rows.phtml')) ?>
+<?php else: ?>
+    <div class="pu-empty">
+        <svg class="pu-i" aria-hidden="true"><use href="#pu-bell"/></svg>
+        <strong><?= $escaper->escapeHtml(__('Nothing sent yet')) ?></strong>
+        <p><?= $escaper->escapeHtml(__('Send a test notification, or wait for your next order.')) ?></p>
+    </div>
+<?php endif; ?>

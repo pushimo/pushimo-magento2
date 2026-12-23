@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_order_save_commit_after">
+        <observer name="pushimo_order" instance="Pushimo\Notifications\Observer\OrderSaved"/>
+    </event>
+    <event name="sales_model_service_quote_submit_failure">
+        <observer name="pushimo_checkout_failed" instance="Pushimo\Notifications\Observer\CheckoutFailed"/>
+    </event>
+    <event name="sales_order_creditmemo_save_commit_after">
+        <observer name="pushimo_refund" instance="Pushimo\Notifications\Observer\CreditmemoSaved"/>
+    </event>
+    <event name="customer_save_after_data_object">
+        <observer name="pushimo_customer" instance="Pushimo\Notifications\Observer\CustomerSaved"/>
+    </event>
+    <event name="review_save_commit_after">
+        <observer name="pushimo_review" instance="Pushimo\Notifications\Observer\ReviewSaved"/>
+    </event>
+    <event name="newsletter_subscriber_save_commit_after">
+        <observer name="pushimo_newsletter" instance="Pushimo\Notifications\Observer\SubscriberSaved"/>
+    </event>
+</config>

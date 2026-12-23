@@ -1,0 +1,36 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$shop = $view->getShopName();
+$examples = [
+    [__('New order: %1', '€89.00'), '#000001042 · ' . __('%1 items', 2)],
+    [__('Low stock: %1', 'Mug'), __('%1 left', 3)],
+    [__('New customer account'), __('A customer created an account in your shop.')],
+];
+?>
+<figure class="pu-phone" aria-label="<?= $escaper->escapeHtmlAttr(__('Example notifications on a phone')) ?>">
+    <div class="pu-phone__screen">
+        <span class="pu-phone__island"></span>
+        <span class="pu-phone__time">9:41</span>
+        <ul>
+            <?php foreach ($examples as [$title, $text]): ?>
+                <li>
+                    <svg aria-hidden="true"><use href="#pu-logo"/></svg>
+                    <div><small><?= $escaper->escapeHtml($shop) ?></small><strong><?= $escaper->escapeHtml($title) ?></strong><span><?= $escaper->escapeHtml($text) ?></span></div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</figure>

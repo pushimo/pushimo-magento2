@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Pushimo_Notifications::pushimo" title="Pushimo Notifications" translate="title" module="Pushimo_Notifications" sortOrder="90" parent="Magento_Backend::stores_settings" action="pushimo/dashboard" resource="Pushimo_Notifications::view"/>
+    </menu>
+</config>

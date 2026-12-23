@@ -1,0 +1,38 @@
+{
+    "pushimo_setting": {
+        "column": {
+            "website_id": true,
+            "name": true,
+            "value": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "pushimo_notification": {
+        "column": {
+            "notification_id": true,
+            "website_id": true,
+            "event": true,
+            "title": true,
+            "payload": true,
+            "unique_key": true,
+            "status": true,
+            "error": true,
+            "attempts": true,
+            "merged": true,
+            "devices": true,
+            "claim": true,
+            "next_attempt": true,
+            "created_at": true
+        },
+        "index": {
+            "PUSHIMO_NOTIFICATION_STATUS_NEXT_ATTEMPT": true,
+            "PUSHIMO_NOTIFICATION_EVENT_WEBSITE_ID_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "PUSHIMO_NOTIFICATION_UNIQUE_KEY": true
+        }
+    }
+}

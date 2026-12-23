@@ -1,0 +1,178 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$disabled = $view->canEdit() ? '' : ' disabled';
+$devices = $view->getDevices();
+$hours = array_map(static fn (int $hour): string => sprintf('%02d:00', $hour), range(0, 23));
+$tabs = [
+    'overview' => __('Overview'),
+    'notifications' => __('Notifications'),
+    'settings' => __('Settings'),
+    'history' => __('History'),
+];
+?>
+<nav class="pu-tabs" role="tablist" aria-label="Pushimo">
+    <?php foreach ($tabs as $id => $label): ?>
+        <button type="button" role="tab" id="pu-t-<?= $escaper->escapeHtmlAttr($id) ?>" aria-controls="pu-p-<?= $escaper->escapeHtmlAttr($id) ?>" aria-selected="<?= $id === 'overview' ? 'true' : 'false' ?>"<?= $id === 'overview' ? '' : ' tabindex="-1"' ?> data-pu-tab="<?= $escaper->escapeHtmlAttr($id) ?>"><?= $escaper->escapeHtml($label) ?></button>
+    <?php endforeach; ?>
+</nav>
+
+<section class="pu-panel" role="tabpanel" id="pu-p-overview" aria-labelledby="pu-t-overview">
+    <div data-pu-part="status"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::status.phtml')) ?></div>
+    <div class="pu-cols">
+        <div class="pu-card">
+            <div class="pu-card__head">
+                <h3><?= $escaper->escapeHtml(__('Latest notifications')) ?></h3>
+                <button type="button" class="pu-text" data-pu-go="history"><?= $escaper->escapeHtml(__('See all')) ?></button>
+            </div>
+            <div data-pu-part="recent"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::recent.phtml')) ?></div>
+        </div>
+        <div class="pu-card pu-card--phone"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::phone.phtml')) ?></div>
+    </div>
+</section>
+
+<section class="pu-panel" role="tabpanel" id="pu-p-notifications" aria-labelledby="pu-t-notifications" hidden>
+    <form data-pu-form="options">
+        <?php foreach ($view->getSections() as $section): ?>
+            <div class="pu-card pu-card--list">
+                <h3><?= $escaper->escapeHtml($section['title']) ?></h3>
+                <?php foreach ($section['events'] as $key => $event): ?>
+                    <div class="pu-event">
+                        <span class="pu-event__icon"><svg class="pu-i" aria-hidden="true"><use href="#pu-<?= $escaper->escapeHtmlAttr($event['icon']) ?>"/></svg></span>
+                        <div class="pu-event__text">
+                            <label for="pu-e-<?= $escaper->escapeHtmlAttr($key) ?>"><?= $escaper->escapeHtml($event['label']) ?><?php if ($event['priority'] === 'high'): ?><span class="pu-tag"><?= $escaper->escapeHtml(__('High priority')) ?></span><?php endif; ?></label>
+                            <p><?= $escaper->escapeHtml($event['text']) ?></p>
+                        </div>
+                        <span class="pu-switch">
+                            <input type="checkbox" role="switch" id="pu-e-<?= $escaper->escapeHtmlAttr($key) ?>" data-pu-event="<?= $escaper->escapeHtmlAttr($key) ?>"<?= $event['on'] ? ' checked' : '' ?><?= /* @noEscape */ $disabled ?>>
+                            <span></span>
+                        </span>
+
+                        <?php if ($key === 'order.new'): ?>
+                            <div class="pu-event__more" data-pu-for="<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <label for="pu-min"><?= $escaper->escapeHtml(__('Only orders of at least')) ?></label>
+                                <input type="number" min="0" step="0.01" id="pu-min" name="min_total" class="pu-input pu-input--sm" value="<?= $escaper->escapeHtmlAttr((string) $view->getOption('min_total')) ?>"<?= /* @noEscape */ $disabled ?>>
+                                <span><?= $escaper->escapeHtml($view->getCurrency()) ?></span>
+                                <em><?= $escaper->escapeHtml(__('0 means every order')) ?></em>
+                            </div>
+                        <?php elseif ($key === 'order.status'): ?>
+                            <div class="pu-event__more" data-pu-for="<?= $escaper->escapeHtmlAttr($key) ?>" role="group" aria-label="<?= $escaper->escapeHtmlAttr(__('Order statuses')) ?>">
+                                <?php foreach ($view->getStatuses() as $status): ?>
+                                    <label class="pu-chip"><input type="checkbox" name="statuses[]" value="<?= $escaper->escapeHtmlAttr($status['id']) ?>"<?= $status['on'] ? ' checked' : '' ?><?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml($status['name']) ?></span></label>
+                                <?php endforeach; ?>
+                                <em><?= $escaper->escapeHtml(__('None selected means every status')) ?></em>
+                            </div>
+                        <?php elseif ($key === 'stock.low'): ?>
+                            <div class="pu-event__more" data-pu-for="<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <label for="pu-low"><?= $escaper->escapeHtml(__('When this many are left')) ?></label>
+                                <input type="number" min="0" step="1" id="pu-low" name="low_stock" class="pu-input pu-input--sm" value="<?= $escaper->escapeHtmlAttr((string) $view->getOption('low_stock')) ?>"<?= /* @noEscape */ $disabled ?>>
+                                <em><?= $escaper->escapeHtml(__('"Notify for Quantity Below" set on a product comes first')) ?></em>
+                            </div>
+                        <?php elseif ($key === 'report.daily'): ?>
+                            <div class="pu-event__more" data-pu-for="<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <label for="pu-hour"><?= $escaper->escapeHtml(__('Send at')) ?></label>
+                                <select id="pu-hour" name="summary_hour" class="pu-input pu-input--sm"<?= /* @noEscape */ $disabled ?>>
+                                    <?php foreach ($hours as $hour => $label): ?>
+                                        <option value="<?= (int) $hour ?>"<?= $hour === $view->getOption('summary_hour') ? ' selected' : '' ?>><?= $escaper->escapeHtml($label) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endforeach; ?>
+    </form>
+</section>
+
+<section class="pu-panel" role="tabpanel" id="pu-p-settings" aria-labelledby="pu-t-settings" hidden>
+    <form data-pu-form="options">
+        <div class="pu-card">
+            <h3><?= $escaper->escapeHtml(__('Devices')) ?></h3>
+            <p class="pu-help"><?= $escaper->escapeHtml(__('Choose who receives the notifications of this shop. None selected means every device.')) ?></p>
+            <?php if ($devices): ?>
+                <div class="pu-chips">
+                    <?php foreach ($devices as $device): ?>
+                        <label class="pu-chip"><input type="checkbox" name="devices[]" value="<?= $escaper->escapeHtmlAttr($device['id']) ?>"<?= $device['on'] ? ' checked' : '' ?><?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml($device['name']) ?></span></label>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p><a class="pu-text" href="<?= $escaper->escapeUrl($view->getLink('user_key')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Link your first phone')) ?></a></p>
+            <?php endif; ?>
+        </div>
+
+        <div class="pu-card">
+            <div class="pu-line">
+                <div>
+                    <label for="pu-quiet"><?= $escaper->escapeHtml(__('Quiet hours')) ?></label>
+                    <p class="pu-help"><?= $escaper->escapeHtml(__('Notifications wait until quiet hours end. High priority ones always arrive.')) ?></p>
+                </div>
+                <span class="pu-switch">
+                    <input type="checkbox" role="switch" id="pu-quiet" name="quiet" value="1"<?= $view->getOption('quiet') ? ' checked' : '' ?><?= /* @noEscape */ $disabled ?>>
+                    <span></span>
+                </span>
+            </div>
+            <div class="pu-event__more" data-pu-for="quiet">
+                <?php foreach (['quiet_from' => __('From'), 'quiet_to' => __('to')] as $name => $label): ?>
+                    <label for="pu-<?= $escaper->escapeHtmlAttr($name) ?>"><?= $escaper->escapeHtml($label) ?></label>
+                    <select id="pu-<?= $escaper->escapeHtmlAttr($name) ?>" name="<?= $escaper->escapeHtmlAttr($name) ?>" class="pu-input pu-input--sm"<?= /* @noEscape */ $disabled ?>>
+                        <?php foreach ($hours as $hour => $time): ?>
+                            <option value="<?= (int) $hour ?>"<?= $hour === $view->getOption($name) ? ' selected' : '' ?>><?= $escaper->escapeHtml($time) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="pu-card">
+            <div class="pu-line">
+                <div>
+                    <label for="pu-details"><?= $escaper->escapeHtml(__('Show customer details')) ?></label>
+                    <p class="pu-help"><?= $escaper->escapeHtml(__('Adds the customer name, e-mail or message text to notifications. Off by default to protect your customers\' privacy.')) ?></p>
+                </div>
+                <span class="pu-switch">
+                    <input type="checkbox" role="switch" id="pu-details" name="customer_details" value="1"<?= $view->getOption('customer_details') ? ' checked' : '' ?><?= /* @noEscape */ $disabled ?>>
+                    <span></span>
+                </span>
+            </div>
+            <div class="pu-line">
+                <div>
+                    <label for="pu-source"><?= $escaper->escapeHtml(__('Name shown in Pushimo')) ?></label>
+                    <p class="pu-help"><?= $escaper->escapeHtml(__('Leave empty to use the name of your shop.')) ?></p>
+                </div>
+                <input type="text" id="pu-source" name="source" maxlength="100" class="pu-input" placeholder="<?= $escaper->escapeHtmlAttr($view->getShopName()) ?>" value="<?= $escaper->escapeHtmlAttr($view->getOption('source')) ?>"<?= /* @noEscape */ $disabled ?>>
+            </div>
+        </div>
+    </form>
+
+    <div class="pu-card">
+        <h3><?= $escaper->escapeHtml(__('Connection')) ?></h3>
+        <div class="pu-line">
+            <div>
+                <strong><?= $escaper->escapeHtml(__('API key')) ?> <code><?= $escaper->escapeHtml($view->getKeyHint()) ?></code></strong>
+                <p class="pu-help"><?= $escaper->escapeHtml($view->isSharedConnection() ? __('This website uses the connection of all your websites.') : __('Stored encrypted in your shop.')) ?></p>
+            </div>
+            <?php if ($view->isSharedConnection()): ?>
+                <button type="button" class="pu-btn pu-btn--ghost" data-pu-action="start"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Connect another account')) ?></span></button>
+            <?php else: ?>
+                <button type="button" class="pu-btn pu-btn--danger" data-pu-action="disconnect" data-confirm="<?= $escaper->escapeHtmlAttr(__('Disconnect this shop from Pushimo? Notifications stop until you connect again. Your settings are kept.')) ?>"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Disconnect')) ?></span></button>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<section class="pu-panel" role="tabpanel" id="pu-p-history" aria-labelledby="pu-t-history" hidden>
+    <div class="pu-card" data-pu-part="history"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::history.phtml')) ?></div>
+</section>
