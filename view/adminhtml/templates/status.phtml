@@ -31,15 +31,6 @@ $disabled = $view->canEdit() ? '' : ' disabled';
             <button type="button" class="pu-btn pu-btn--ghost" data-pu-action="start"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Connect again')) ?></span></button>
         <?php endif; ?>
     </div>
-<?php elseif (!$phones): ?>
-    <div class="pu-card">
-        <h3><?= $escaper->escapeHtml(__('Last step: link your phone')) ?></h3>
-        <ol class="pu-steps">
-            <li><strong><?= $escaper->escapeHtml(__('Install the app')) ?></strong><a href="<?= $escaper->escapeUrl($view->getLink('app')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Get the Pushimo app')) ?></a></li>
-            <li><strong><?= $escaper->escapeHtml(__('Enter your User Key')) ?></strong><a href="<?= $escaper->escapeUrl($view->getLink('user_key')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Show my User Key')) ?></a></li>
-            <li><strong><?= $escaper->escapeHtml(__('Send a test')) ?></strong><?= $escaper->escapeHtml(__('Use the button at the top of this page.')) ?></li>
-        </ol>
-    </div>
 <?php endif; ?>
 <?php if ($view->isCronMissing()): ?>
     <div class="pu-alert">

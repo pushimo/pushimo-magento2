@@ -65,7 +65,7 @@ class Test extends AbstractAjax
             $this->connection->noteError($key, $e);
             $this->queue->add($row + ['status' => Queue::FAILED, 'error' => substr($e->errorCode, 0, 60)]);
 
-            return $this->fail($this->view->getErrorText($e->errorCode)) + $this->getParts('badge', 'status', 'recent', 'history');
+            return $this->fail($this->view->getErrorText($e->errorCode)) + $this->getParts('badge', 'status', 'setup', 'connection', 'recent', 'history');
         }
         $this->connection->noteSuccess($key, $sent->quota?->limit, $sent->quota?->remaining);
         $this->queue->add($row + ['status' => Queue::SENT, 'devices' => $sent->devices]);
@@ -73,6 +73,6 @@ class Test extends AbstractAjax
         return ($sent->devices === 0
             ? $this->fail(__('Pushimo works, but no phone is linked yet. Install the Pushimo app and enter your User Key in it.')) + ['tone' => 'warning']
             : ['message' => __('Test sent. It should be on your phone now.')]
-        ) + $this->getParts('badge', 'status', 'recent', 'history');
+        ) + $this->getParts('badge', 'status', 'setup', 'connection', 'recent', 'history');
     }
 }

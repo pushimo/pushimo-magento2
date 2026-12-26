@@ -1,0 +1,35 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$steps = $view->getSetup();
+$disabled = $view->canEdit() ? '' : ' disabled';
+?>
+<?php if ($steps): ?>
+    <div class="pu-card">
+        <h3><?= $escaper->escapeHtml(__('Finish setting up')) ?></h3>
+        <ul class="pu-todo-list">
+            <?php foreach ($steps as $name => $done): ?>
+                <li<?php if ($done): ?> class="is-done"<?php endif; ?>>
+                    <span class="pu-tick"><?php if ($done): ?><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><?php endif; ?></span>
+                    <?php if ($name === 'connected'): ?><strong><?= $escaper->escapeHtml(__('Shop connected to Pushimo')) ?></strong>
+                    <?php elseif ($name === 'phone'): ?><strong><?= $escaper->escapeHtml(__('Phone linked in the Pushimo app')) ?></strong><?php if (!$done): ?><a href="<?= $escaper->escapeUrl($view->getLink('user_key')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Get your User Key')) ?></a><?php endif; ?>
+                    <?php elseif ($name === 'alerts'): ?><strong><?= $escaper->escapeHtml(__('Choose alerts')) ?></strong><?php if (!$done): ?><button type="button" class="pu-text" data-pu-go="notifications"><?= $escaper->escapeHtml(__('Choose alerts')) ?></button><?php endif; ?>
+                    <?php else: ?><strong><?= $escaper->escapeHtml(__('Test notification sent')) ?></strong><?php if (!$done): ?><button type="button" class="pu-text" data-pu-action="test"<?= /* @noEscape */ $disabled ?>><?= $escaper->escapeHtml(__('Send a test')) ?></button><?php endif; ?>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>

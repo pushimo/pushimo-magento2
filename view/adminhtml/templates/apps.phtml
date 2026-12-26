@@ -1,0 +1,49 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ *
+ * Two more places to use Pushimo. The pictures are still, drawn with HTML and CSS.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+?>
+<div class="pu-apps">
+    <section class="pu-card pu-app">
+        <div class="pu-app__visual">
+            <div class="pu-mac" aria-hidden="true"><div class="pu-mac__lid"><div class="pu-mac__screen"><span class="pu-mac__notch"></span>
+                <div class="pu-mac__bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="pu-mac__win"><div class="pu-mac__top"><i></i><i></i><i></i></div><div class="pu-mac__code"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <div class="pu-mac__toast"><svg focusable="false"><use href="#pu-logo"/></svg><span><small><?= $escaper->escapeHtml($view->getShopName()) ?></small><b><?= $escaper->escapeHtml(__('New order: %1', '€89.00')) ?></b><span><?= $escaper->escapeHtml(__('%1 items', 2)) ?></span></span></div>
+                <div class="pu-mac__dock"><span><svg focusable="false"><use href="#pu-app-files"/></svg></span><span><svg focusable="false"><use href="#pu-app-web"/></svg></span><span><svg focusable="false"><use href="#pu-app-mail"/></svg></span><span><svg focusable="false"><use href="#pu-app-chat"/></svg></span><span><svg focusable="false"><use href="#pu-app-code"/></svg></span><span><svg focusable="false"><use href="#pu-app-cal"/></svg></span><span><svg focusable="false"><use href="#pu-app-music"/></svg></span><span><svg focusable="false"><use href="#pu-app-term"/></svg></span><span><svg focusable="false"><use href="#pu-logo"/></svg><b>1</b></span></div>
+            </div></div><div class="pu-mac__base"></div></div>
+        </div>
+        <div class="pu-app__text">
+            <h3><?= $escaper->escapeHtml(__('Add Pushimo to your desktop')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('See your alerts in the corner of your screen, on Mac and Windows.')) ?></p>
+            <a class="pu-btn pu-btn--ghost" href="<?= $escaper->escapeUrl($view->getLink('desktop')) ?>" target="_blank" rel="noopener noreferrer"><span><?= $escaper->escapeHtml(__('Get the desktop app')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a>
+        </div>
+    </section>
+    <section class="pu-card pu-app">
+        <div class="pu-app__visual">
+            <div class="pu-browser" aria-hidden="true"><div class="pu-browser__tabs"><i></i><i></i><i></i><b></b></div>
+                <div class="pu-browser__bar"><i></i><i></i><b></b><span><svg focusable="false"><use href="#pu-logo"/></svg></span><i></i></div>
+                <div class="pu-browser__page"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="pu-browser__pop"><span><svg focusable="false"><use href="#pu-logo"/></svg>Pushimo</span><span><?= $escaper->escapeHtml(__('Call the supplier')) ?></span><span><?= $escaper->escapeHtml(__('Ask about the late delivery')) ?></span><span><?= $escaper->escapeHtml(__('Send push')) ?></span></div>
+            </div>
+        </div>
+        <div class="pu-app__text">
+            <h3><?= $escaper->escapeHtml(__('Add Pushimo to Chrome')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('Send a page, a link or a note to your phone in one click. Also works in Brave and Edge.')) ?></p>
+            <a class="pu-btn pu-btn--ghost" href="<?= $escaper->escapeUrl($view->getLink('chrome')) ?>" target="_blank" rel="noopener noreferrer"><span><?= $escaper->escapeHtml(__('Get the extension')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a>
+        </div>
+    </section>
+</div>

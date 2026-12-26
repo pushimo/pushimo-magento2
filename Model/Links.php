@@ -17,13 +17,16 @@ class Links
 {
     private const PATHS = [
         'connect' => '/connect-site/',
+        'code' => '/dashboard/?tab=sites#connect-code',
         'keys' => '/dashboard/?tab=keys',
         'dashboard' => '/dashboard/',
         'user_key' => '/generate-key/',
         'app' => '/app/',
         'docs' => '/docs/',
-        'pricing' => '/pricing/',
+        'pricing' => '/pricing/#wordpress-plans',
         'support' => '/contact/',
+        'desktop' => '/desktop/',
+        'chrome' => '/chrome-extension/',
     ];
 
     /**

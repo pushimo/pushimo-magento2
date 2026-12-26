@@ -1,0 +1,27 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+?>
+<div class="pu-card">
+    <h3><?= $escaper->escapeHtml(__('Quick links')) ?></h3>
+    <ul class="pu-quick">
+            <li><button type="button" data-pu-go="send"><svg class="pu-i" aria-hidden="true"><use href="#pu-send"/></svg><span><?= $escaper->escapeHtml(__('Send a push')) ?></span></button></li>
+            <li><button type="button" data-pu-go="notifications"><svg class="pu-i" aria-hidden="true"><use href="#pu-sliders"/></svg><span><?= $escaper->escapeHtml(__('Choose alerts')) ?></span></button></li>
+            <li><button type="button" data-pu-go="history"><svg class="pu-i" aria-hidden="true"><use href="#pu-history"/></svg><span><?= $escaper->escapeHtml(__('Notification history')) ?></span></button></li>
+            <li><a href="<?= $escaper->escapeUrl($view->getLink('dashboard')) ?>" target="_blank" rel="noopener noreferrer"><svg class="pu-i" aria-hidden="true"><use href="#pu-grid"/></svg><span><?= $escaper->escapeHtml(__('Pushimo dashboard')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a></li>
+            <li><a href="<?= $escaper->escapeUrl($view->getLink('app')) ?>" target="_blank" rel="noopener noreferrer"><svg class="pu-i" aria-hidden="true"><use href="#pu-phone"/></svg><span><?= $escaper->escapeHtml(__('Get the Pushimo app')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a></li>
+            <li><a href="<?= $escaper->escapeUrl($view->getLink('docs')) ?>" target="_blank" rel="noopener noreferrer"><svg class="pu-i" aria-hidden="true"><use href="#pu-book"/></svg><span><?= $escaper->escapeHtml(__('Documentation')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a></li>
+    </ul>
+</div>

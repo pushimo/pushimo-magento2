@@ -19,31 +19,45 @@ $hours = array_map(static fn (int $hour): string => sprintf('%02d:00', $hour), r
 $tabs = [
     'overview' => __('Overview'),
     'notifications' => __('Notifications'),
+    'send' => __('Send a push'),
     'settings' => __('Settings'),
     'history' => __('History'),
 ];
 ?>
 <nav class="pu-tabs" role="tablist" aria-label="Pushimo">
     <?php foreach ($tabs as $id => $label): ?>
-        <button type="button" role="tab" id="pu-t-<?= $escaper->escapeHtmlAttr($id) ?>" aria-controls="pu-p-<?= $escaper->escapeHtmlAttr($id) ?>" aria-selected="<?= $id === 'overview' ? 'true' : 'false' ?>"<?= $id === 'overview' ? '' : ' tabindex="-1"' ?> data-pu-tab="<?= $escaper->escapeHtmlAttr($id) ?>"><?= $escaper->escapeHtml($label) ?></button>
+        <button type="button" role="tab" id="pu-t-<?= $escaper->escapeHtmlAttr($id) ?>" aria-controls="pu-p-<?= $escaper->escapeHtmlAttr($id) ?>" aria-selected="<?= $id === 'overview' ? 'true' : 'false' ?>"<?= $id === 'overview' ? '' : ' tabindex="-1"' ?> data-pu-tab="<?= $escaper->escapeHtmlAttr($id) ?>"><?php if ($id === 'notifications'): ?><svg class="pu-i" aria-hidden="true"><use href="#pu-zap"/></svg><?php endif ?><?= $escaper->escapeHtml($label) ?></button>
     <?php endforeach; ?>
 </nav>
 
 <section class="pu-panel" role="tabpanel" id="pu-p-overview" aria-labelledby="pu-t-overview">
     <div data-pu-part="status"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::status.phtml')) ?></div>
     <div class="pu-cols">
-        <div class="pu-card">
-            <div class="pu-card__head">
-                <h3><?= $escaper->escapeHtml(__('Latest notifications')) ?></h3>
-                <button type="button" class="pu-text" data-pu-go="history"><?= $escaper->escapeHtml(__('See all')) ?></button>
+        <div class="pu-main">
+            <div data-pu-part="setup"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::setup.phtml')) ?></div>
+            <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::apps.phtml')) ?>
+            <div class="pu-pair">
+                <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::links.phtml')) ?>
+                <div data-pu-part="connection"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::connection.phtml')) ?></div>
             </div>
-            <div data-pu-part="recent"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::recent.phtml')) ?></div>
+            <div class="pu-card">
+                <div class="pu-card__head">
+                    <h3><?= $escaper->escapeHtml(__('Latest notifications')) ?></h3>
+                    <button type="button" class="pu-text" data-pu-go="history"><?= $escaper->escapeHtml(__('See all')) ?></button>
+                </div>
+                <div data-pu-part="recent"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::recent.phtml')) ?></div>
+            </div>
         </div>
         <div class="pu-card pu-card--phone"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::phone.phtml')) ?></div>
     </div>
 </section>
 
+<section class="pu-panel" role="tabpanel" id="pu-p-send" aria-labelledby="pu-t-send" hidden>
+    <?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::send.phtml')) ?>
+</section>
+
 <section class="pu-panel" role="tabpanel" id="pu-p-notifications" aria-labelledby="pu-t-notifications" hidden>
+    <div data-pu-part="health"><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::health.phtml')) ?></div>
     <form data-pu-form="options">
         <?php foreach ($view->getSections() as $section): ?>
             <div class="pu-card pu-card--list">

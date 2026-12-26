@@ -1,6 +1,8 @@
 <?php
 /**
  * Copyright © Pushimo. See LICENSE.md for license details.
+ *
+ * The example notifications arrive one by one and go round; the first is there from the start.
  */
 
 declare(strict_types=1);
@@ -13,24 +15,17 @@ use Pushimo\Notifications\ViewModel\Dashboard;
 /** @var Escaper $escaper */
 /** @var Dashboard $view */
 $view = $block->getData('view_model');
-$shop = $view->getShopName();
-$examples = [
-    [__('New order: %1', '€89.00'), '#000001042 · ' . __('%1 items', 2)],
-    [__('Low stock: %1', 'Mug'), __('%1 left', 3)],
-    [__('New customer account'), __('A customer created an account in your shop.')],
-];
 ?>
 <figure class="pu-phone" aria-label="<?= $escaper->escapeHtmlAttr(__('Example notifications on a phone')) ?>">
     <div class="pu-phone__screen">
         <span class="pu-phone__island"></span>
         <span class="pu-phone__time">9:41</span>
-        <ul>
-            <?php foreach ($examples as [$title, $text]): ?>
-                <li>
-                    <svg aria-hidden="true"><use href="#pu-logo"/></svg>
-                    <div><small><?= $escaper->escapeHtml($shop) ?></small><strong><?= $escaper->escapeHtml($title) ?></strong><span><?= $escaper->escapeHtml($text) ?></span></div>
-                </li>
-            <?php endforeach; ?>
+        <ul data-pu-live="<?= $escaper->escapeHtmlAttr(__('now')) ?>|<?= $escaper->escapeHtmlAttr(__('2m ago')) ?>|<?= $escaper->escapeHtmlAttr(__('5m ago')) ?>">
+            <li class="pu-live is-in"><div><div><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b><?= $escaper->escapeHtml($view->getShopName()) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong><?= $escaper->escapeHtml(__('New order: %1', '€89.00')) ?></strong><span><?= $escaper->escapeHtml(__('%1 items', 2)) ?></span></div></div></div></div></li>
+            <li class="pu-live"><div><div><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b><?= $escaper->escapeHtml($view->getShopName()) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong><?= $escaper->escapeHtml(__('Low stock: %1', 'Mug')) ?></strong><span><?= $escaper->escapeHtml(__('%1 left', 3)) ?></span></div></div></div></div></li>
+            <li class="pu-live"><div><div><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b><?= $escaper->escapeHtml($view->getShopName()) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong><?= $escaper->escapeHtml(__('New customer account')) ?></strong><span><?= $escaper->escapeHtml(__('A customer created an account in your shop.')) ?></span></div></div></div></div></li>
+            <li class="pu-live"><div><div><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b><?= $escaper->escapeHtml($view->getShopName()) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong><?= $escaper->escapeHtml(__('New customer message')) ?></strong><span><?= $escaper->escapeHtml(__('It is in the inbox of your contact e-mail address.')) ?></span></div></div></div></div></li>
+            <li class="pu-live"><div><div><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b><?= $escaper->escapeHtml($view->getShopName()) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong><?= $escaper->escapeHtml(__('Refund: %1', '€24.00')) ?></strong><span><?= $escaper->escapeHtml(__('Order #%1', '000001031')) ?></span></div></div></div></div></li>
         </ul>
     </div>
 </figure>

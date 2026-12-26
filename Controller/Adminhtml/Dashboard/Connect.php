@@ -13,7 +13,7 @@ use Pushimo\Notifications\Model\Connection;
 use Pushimo\Notifications\ViewModel\Dashboard;
 
 /**
- * Connect with a pasted API key.
+ * Connect with a pasted code or API key.
  */
 class Connect extends AbstractAjax
 {
@@ -37,7 +37,7 @@ class Connect extends AbstractAjax
      */
     protected function run(int $websiteId): array
     {
-        $this->connection->connectWithKey((string) $this->getRequest()->getParam('api_key'), $websiteId);
+        $this->connection->connectWithPasted((string) $this->getRequest()->getParam('api_key'), $websiteId);
 
         return ['reload' => true];
     }

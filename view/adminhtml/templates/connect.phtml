@@ -27,15 +27,15 @@ $disabled = $view->canEdit() ? '' : ' disabled';
         <p class="pu-help"><?= $escaper->escapeHtml(__('You log in or sign up on pushimo.com, approve this shop, and come straight back here.')) ?></p>
 
         <details class="pu-manual">
-            <summary><?= $escaper->escapeHtml(__('Connect with an API key instead')) ?></summary>
+            <summary><?= $escaper->escapeHtml(__('Connect with a code or an API key')) ?></summary>
             <form data-pu-form="connect" autocomplete="off">
-                <label for="pu-key"><?= $escaper->escapeHtml(__('API key')) ?></label>
+                <label for="pu-key"><?= $escaper->escapeHtml(__('Code or API key')) ?></label>
                 <div class="pu-row">
-                    <input type="password" id="pu-key" name="api_key" class="pu-input" placeholder="pak_live_…" spellcheck="false" autocomplete="new-password" required<?= /* @noEscape */ $disabled ?>>
+                    <input type="password" id="pu-key" name="api_key" class="pu-input" placeholder="pcc_…  /  pak_live_…" spellcheck="false" autocomplete="new-password" required<?= /* @noEscape */ $disabled ?>>
                     <button type="submit" class="pu-btn pu-btn--ghost"<?= /* @noEscape */ $disabled ?>><span><?= $escaper->escapeHtml(__('Connect')) ?></span></button>
                 </div>
                 <p class="pu-help">
-                    <a href="<?= $escaper->escapeUrl($view->getLink('keys')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Copy a key from your Pushimo dashboard')) ?></a>
+                    <a href="<?= $escaper->escapeUrl($view->getLink('code')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Get a code in your Pushimo dashboard')) ?></a>
                     <?= $escaper->escapeHtml(__('It is stored encrypted and never shown again.')) ?>
                 </p>
             </form>

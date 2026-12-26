@@ -14,7 +14,7 @@ use Pushimo\Notifications\Model\Connection;
 use Pushimo\Notifications\ViewModel\Dashboard;
 
 /**
- * Ask Pushimo for the current plan, usage and phones.
+ * Ask Pushimo for the current plan, usage, phones and website checks.
  */
 class Refresh extends AbstractAjax
 {
@@ -45,11 +45,12 @@ class Refresh extends AbstractAjax
         if ($key !== null) {
             try {
                 $this->connection->refresh($key);
+                $this->connection->refreshHealth($key);
             } catch (PushimoException $e) {
                 $answer = $this->fail($this->view->getErrorText($e->errorCode));
             }
         }
 
-        return $answer + $this->getParts('badge', 'status');
+        return $answer + $this->getParts('badge', 'status', 'setup', 'connection', 'health');
     }
 }

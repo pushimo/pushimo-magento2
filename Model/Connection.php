@@ -23,7 +23,7 @@ use Pushimo\Model\Device;
  */
 class Connection
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     private const KEY_PATTERN = '/^pak_live_[A-Za-z0-9]{32}$/';
 
@@ -130,7 +130,50 @@ class Connection
     }
 
     /**
-     * Save a key once Pushimo has accepted it.
+     * Connect with what the owner pasted: the one-time code of their Pushimo dashboard, or an API key.
+     *
+     * @param string $value
+     * @param int $websiteId
+     * @return void
+     * @throws ConnectionError
+     */
+    public function connectWithPasted(string $value, int $websiteId): void
+    {
+        $value = trim($value);
+        if (!str_starts_with($value, 'pcc_')) {
+            // Swapped for a key of this shop, which uses the website plan. The pasted key is not kept.
+            $this->connectWith([], $websiteId, $this->check($value));
+
+            return;
+        }
+        try {
+            $this->connectWithCode($value, $websiteId);
+        } catch (ConnectionError $e) {
+            throw in_array($e->reason, ['invalid_token', 'unprocessable'], true) ? new ConnectionError('bad_code', $e) : $e;
+        }
+    }
+
+    /**
+     * An API key that looks right, before anything is sent.
+     *
+     * @param string $key
+     * @return string
+     * @throws ConnectionError
+     */
+    private function check(string $key): string
+    {
+        if (stripos($key, 'PUSHIMO-') === 0) {
+            throw new ConnectionError('user_key');
+        }
+        if (preg_match(self::KEY_PATTERN, $key) !== 1) {
+            throw new ConnectionError('invalid_key');
+        }
+
+        return $key;
+    }
+
+    /**
+     * Save the key of this shop once Pushimo has accepted it.
      *
      * @param string $key
      * @param int $websiteId
@@ -138,20 +181,14 @@ class Connection
      * @return void
      * @throws ConnectionError
      */
-    public function connectWithKey(string $key, int $websiteId, string $origin = ''): void
+    private function save(string $key, int $websiteId, string $origin): void
     {
-        $key = trim($key);
-        if (stripos($key, 'PUSHIMO-') === 0) {
-            throw new ConnectionError('user_key');
-        }
-        if (preg_match(self::KEY_PATTERN, $key) !== 1) {
-            throw new ConnectionError('invalid_key');
-        }
         try {
             $this->refresh($key);
         } catch (PushimoException $e) {
             throw new ConnectionError($e->errorCode === 'invalid_api_key' ? 'invalid_key' : $e->errorCode, $e);
         }
+        $this->refreshHealth($key);
         $this->storage->set(self::KEY, $this->encryptor->encrypt($key), $websiteId);
         $this->storage->set(self::ORIGIN, $origin, $websiteId);
         $this->storage->set(self::SINCE, (string) time(), $websiteId);
@@ -210,7 +247,7 @@ class Connection
     }
 
     /**
-     * One-click connect: swap the one-time code for this shop's own API key.
+     * Swap a one-time code for this shop's own API key: pmc_ from one-click connect, pcc_ from the dashboard.
      *
      * @param string $code
      * @param int $websiteId
@@ -219,16 +256,35 @@ class Connection
      */
     public function connectWithCode(string $code, int $websiteId): void
     {
-        if (preg_match('/^pmc_[A-Za-z0-9]{32}$/', $code) !== 1) {
-            throw new ConnectionError('invalid_code');
+        $pasted = str_starts_with($code, 'pcc_');
+        if (preg_match('/^p[cm]c_[A-Za-z0-9]{32}$/', $code) !== 1) {
+            throw new ConnectionError($pasted ? 'bad_code' : 'invalid_code');
         }
+        $this->connectWith(['connect_code' => $code], $websiteId);
+    }
+
+    /**
+     * Ask Pushimo for this shop's own key and save it.
+     *
+     * @param array<string, string> $proof The one-time code, or nothing with an API key
+     * @param int $websiteId
+     * @param string|null $ownKey
+     * @return void
+     * @throws ConnectionError
+     */
+    private function connectWith(array $proof, int $websiteId, ?string $ownKey = null): void
+    {
         $url = $this->getStore($websiteId)->getBaseUrl(UrlInterface::URL_TYPE_LINK);
-        $data = $this->call('POST', null, ['connect_code' => $code, 'shop_url' => $url]);
+        try {
+            $data = $this->call('POST', $ownKey, $proof + ['platform' => 'magento', 'shop_url' => $url]);
+        } catch (ConnectionError $e) {
+            throw $e->reason === 'invalid_api_key' ? new ConnectionError('invalid_key', $e) : $e;
+        }
         $key = $data['api_key'] ?? null;
         if (!is_string($key)) {
             throw new ConnectionError('invalid_response');
         }
-        $this->connectWithKey($key, $websiteId, $url);
+        $this->save($this->check($key), $websiteId, $url);
 
         // Pushimo keeps one key per shop address. Websites with the same address get the new one.
         foreach ($this->storage->getAll(self::ORIGIN) as $otherId => $otherUrl) {
@@ -317,6 +373,69 @@ class Connection
             'pause' => $full ? 'quota' : null,
             'pause_until' => $full ? $use->periodEnd?->getTimestamp() : null,
         ]);
+    }
+
+    /**
+     * What Pushimo last said about Website Health Check, and when it was asked.
+     *
+     * @param int $websiteId
+     * @return array<string, mixed>
+     */
+    public function getHealth(int $websiteId): array
+    {
+        return $this->getAccount($websiteId)['health'] ?? [];
+    }
+
+    /**
+     * Ask Pushimo for the last results of the checks. Without an answer the known ones stay.
+     *
+     * @param string $key
+     * @return void
+     */
+    public function refreshHealth(string $key): void
+    {
+        $known = $this->storage->getArray($this->getAccountName($key))['health'] ?? [];
+        try {
+            $known = $this->call('GET', $key, null, 'shops/monitoring');
+        } catch (ConnectionError) { // phpcs:ignore Magento2.CodeAnalysis.EmptyBlock
+            // Pushimo cannot be reached right now: the page still opens.
+        }
+        $this->remember($key, ['health' => ['checked' => time()] + $known]);
+    }
+
+    /**
+     * Turn checks on or off. They run on Pushimo, never in the shop.
+     *
+     * @param int $websiteId
+     * @param array<string, bool> $changes "enabled" (up or down), "ssl", "domain"; the others stay as they are
+     * @return void
+     * @throws ConnectionError
+     */
+    public function saveHealth(int $websiteId, array $changes): void
+    {
+        $key = $this->getKey($websiteId);
+        if ($key === null) {
+            throw new ConnectionError($this->isConnected($websiteId) ? 'unreadable' : 'not_connected');
+        }
+        $answer = $this->call('PUT', $key, $changes + [
+            'shop_url' => $this->getStore($websiteId)->getBaseUrl(UrlInterface::URL_TYPE_LINK),
+            'enabled' => !empty($this->getHealth($websiteId)['monitoring']['enabled']),
+            'devices' => $this->settings->get('devices', $websiteId),
+        ], 'shops/monitoring');
+        $this->remember($key, ['health' => ['checked' => time()] + $answer]);
+    }
+
+    /**
+     * Is any check on?
+     *
+     * @param int $websiteId
+     * @return bool
+     */
+    public function hasHealthChecks(int $websiteId): bool
+    {
+        $now = $this->getHealth($websiteId)['monitoring'] ?? [];
+
+        return !empty($now['enabled']) || !empty($now['ssl']['enabled']) || !empty($now['domain']['enabled']);
     }
 
     /**
@@ -471,15 +590,16 @@ class Connection
     }
 
     /**
-     * The two calls the SDK does not have (create and delete this shop's key), over the SDK's transport.
+     * The calls the SDK does not have (this shop's key and its checks), over the SDK's transport.
      *
      * @param string $method
      * @param string|null $key
-     * @param array<string, string>|null $body
+     * @param array<string, mixed>|null $body
+     * @param string $path
      * @return array<string, mixed>
      * @throws ConnectionError
      */
-    private function call(string $method, ?string $key, ?array $body): array
+    private function call(string $method, ?string $key, ?array $body, string $path = 'shops/connection'): array
     {
         $headers = ['Accept' => 'application/json', 'User-Agent' => 'pushimo-magento2/' . self::VERSION];
         if ($key !== null) {
@@ -490,7 +610,7 @@ class Connection
         }
         $request = new Request(
             $method,
-            $this->links->getApiUrl() . 'shops/connection',
+            $this->links->getApiUrl() . $path,
             $headers,
             $body === null ? null : (string) json_encode($body)
         );

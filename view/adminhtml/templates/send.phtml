@@ -1,0 +1,112 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ *
+ * "Send a push". The phone shows the text while it is written; nothing leaves the page before.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\Model\ManualPush;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$push = $view->getPush();
+$disabled = $view->canEdit() ? '' : ' disabled';
+?>
+<p class="pu-intro"><?= $escaper->escapeHtml(__('Write a notification and send it right now. It counts as one of your notifications.')) ?></p>
+<div class="pu-cols">
+    <div class="pu-main">
+        <div class="pu-result" data-pu-result role="status" aria-live="polite" hidden>
+            <span class="pu-result__icon"><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><svg class="pu-i" aria-hidden="true"><use href="#pu-alert"/></svg></span>
+            <div><strong data-pu-result-title data-ok="<?= $escaper->escapeHtmlAttr(__('Queued')) ?>" data-bad="<?= $escaper->escapeHtmlAttr(__('Failed: not sent')) ?>"></strong><p data-pu-result-text data-kept="<?= $escaper->escapeHtmlAttr(__('Your text is kept below.')) ?>"></p></div>
+            <a class="pu-btn pu-btn--ghost" data-pu-result-plans href="<?= $escaper->escapeUrl($view->getLink('pricing')) ?>" target="_blank" rel="noopener noreferrer" hidden><span><?= $escaper->escapeHtml(__('See plans')) ?></span></a>
+        </div>
+
+        <form class="pu-card pu-send" data-pu-form="send">
+            <input type="hidden" name="push[id]" value="<?= $escaper->escapeHtmlAttr($push['id']) ?>">
+            <div class="pu-two">
+                <div class="pu-field">
+                    <label for="pu-push-source"><?= $escaper->escapeHtml(__('Source')) ?> <em class="pu-req">*</em></label>
+                    <input type="text" id="pu-push-source" name="push[source]" class="pu-input" maxlength="<?= (int) ManualPush::MAX['source'] ?>" value="<?= $escaper->escapeHtmlAttr($push['source']) ?>" autocomplete="off" aria-describedby="pu-hint-source" required>
+                    <p class="pu-help" id="pu-hint-source"><?= $escaper->escapeHtml(__('Groups your pushes in the app. Your last one is remembered.')) ?></p>
+                </div>
+                <div class="pu-field">
+                    <label for="pu-push-priority"><?= $escaper->escapeHtml(__('Priority')) ?></label>
+                    <select id="pu-push-priority" name="push[priority]" class="pu-input" aria-describedby="pu-hint-priority">
+                        <option value="low"><?= $escaper->escapeHtml(__('Low')) ?></option>
+                        <option value="normal" selected><?= $escaper->escapeHtml(__('Normal')) ?></option>
+                        <option value="high"><?= $escaper->escapeHtml(__('High')) ?></option>
+                    </select>
+                    <p class="pu-help" id="pu-hint-priority"><?= $escaper->escapeHtml(__('High stands out on the phone.')) ?></p>
+                </div>
+            </div>
+                <div class="pu-field">
+                    <label for="pu-push-title"><?= $escaper->escapeHtml(__('Title')) ?> <em class="pu-req">*</em></label>
+                    <input type="text" id="pu-push-title" name="push[title]" class="pu-input" maxlength="<?= (int) ManualPush::MAX['title'] ?>" value="" autocomplete="off" aria-describedby="pu-hint-title" required>
+                    <p class="pu-help" id="pu-hint-title"><?= $escaper->escapeHtml(__('The bold first line.')) ?></p>
+                </div>
+                <div class="pu-field">
+                    <label for="pu-push-message"><?= $escaper->escapeHtml(__('Message')) ?></label>
+                    <textarea id="pu-push-message" name="push[message]" class="pu-input" rows="4" maxlength="<?= (int) ManualPush::MAX['message'] ?>" aria-describedby="pu-hint-message"></textarea>
+                    <p class="pu-help" id="pu-hint-message"><?= $escaper->escapeHtml(__('The details, under the title.')) ?></p>
+                </div>
+            <div class="pu-two">
+                <div class="pu-field">
+                    <label for="pu-push-url"><?= $escaper->escapeHtml(__('Link')) ?></label>
+                    <input type="url" id="pu-push-url" name="push[url]" class="pu-input" maxlength="<?= (int) ManualPush::MAX['url'] ?>" value="" autocomplete="off" aria-describedby="pu-hint-url" placeholder="https://">
+                    <p class="pu-help" id="pu-hint-url"><?= $escaper->escapeHtml(__('Opens when you tap the push.')) ?></p>
+                </div>
+                <div class="pu-field">
+                    <label for="pu-push-image_url"><?= $escaper->escapeHtml(__('Image link')) ?></label>
+                    <input type="url" id="pu-push-image_url" name="push[image_url]" class="pu-input" maxlength="<?= (int) ManualPush::MAX['image_url'] ?>" value="" autocomplete="off" aria-describedby="pu-hint-image_url" placeholder="https://">
+                    <p class="pu-help" id="pu-hint-image_url"><?= $escaper->escapeHtml(__('A picture shown inside the push.')) ?></p>
+                </div>
+            </div>
+            <fieldset class="pu-field">
+                <legend><?= $escaper->escapeHtml(__('Send to')) ?></legend>
+                <div class="pu-chips" data-pu-to>
+                    <label class="pu-chip"><input type="checkbox" data-all checked><span><svg class="pu-i" aria-hidden="true"><use href="#pu-devices"/></svg><?= $escaper->escapeHtml(__('All phones')) ?></span></label>
+                    <?php foreach ($push['phones'] as $phone): ?>
+                        <label class="pu-chip"><input type="checkbox" name="push[devices][]" value="<?= $escaper->escapeHtmlAttr($phone['id']) ?>"><span><svg class="pu-i" aria-hidden="true"><use href="#pu-phone"/></svg><?= $escaper->escapeHtml($phone['name']) ?></span></label>
+                    <?php endforeach; ?>
+                </div>
+                <p class="pu-help"><?php if ($push['phones']): ?><?= $escaper->escapeHtml(__('It also appears in Pushimo Desktop.')) ?><?php else: ?><?= $escaper->escapeHtml(__('No phone is linked yet.')) ?> <a href="<?= $escaper->escapeUrl($view->getLink('app')) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Link a phone')) ?></a><?php endif; ?></p>
+            </fieldset>
+            <div class="pu-send__foot">
+                <button type="submit" class="pu-btn pu-btn--primary"<?= /* @noEscape */ $disabled ?>><svg class="pu-i" aria-hidden="true"><use href="#pu-send"/></svg><span><?= $escaper->escapeHtml(__('Send push')) ?></span></button>
+                <button type="submit" class="pu-btn pu-btn--ghost" data-pu-todo<?= /* @noEscape */ $disabled ?>><svg class="pu-i" aria-hidden="true"><use href="#pu-todo"/></svg><span><?= $escaper->escapeHtml(__('Send as TODO')) ?></span></button>
+                <p class="pu-help"><em class="pu-req">*</em> <?= $escaper->escapeHtml(__('Required')) ?></p>
+            </div>
+        </form>
+
+        <section class="pu-card pu-todo">
+            <div>
+                <h3><?= $escaper->escapeHtml(__('What is "Send as TODO"?')) ?></h3>
+                <p><?= $escaper->escapeHtml(__('It sends the push with the source TODO. On your phone and desktop it becomes a task that stays on top until you complete it.')) ?></p>
+                <ol>
+                    <li><i>1</i><?= $escaper->escapeHtml(__('Write a title, then click Send as TODO')) ?></li>
+                    <li><i>2</i><?= $escaper->escapeHtml(__('It lands in TODO, always the first source')) ?></li>
+                    <li><i>3</i><?= $escaper->escapeHtml(__('Tick it when it\'s done')) ?></li>
+                </ol>
+            </div>
+            <div class="pu-tasks" aria-hidden="true"><div class="pu-tasks__island"></div><div class="pu-tasks__head"><span><svg class="pu-i" aria-hidden="true"><use href="#pu-todo"/></svg></span>TODO<small>2</small></div><div><div class="pu-tasks__row"><i></i><?= $escaper->escapeHtml(__('Call the supplier')) ?></div><div class="pu-tasks__row"><i></i><?= $escaper->escapeHtml(__('Reply to Sarah about her refund')) ?></div><div class="pu-tasks__row is-done"><i><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg></i><?= $escaper->escapeHtml(__('Send the logo to the printer')) ?></div></div></div>
+        </section>
+    </div>
+
+    <div class="pu-card pu-card--phone">
+        <figure class="pu-phone pu-phone--preview" aria-label="<?= $escaper->escapeHtmlAttr(__('A phone lock screen showing your push while you write it.')) ?>">
+            <div class="pu-phone__screen">
+                <span class="pu-phone__island"></span>
+                <span class="pu-phone__time">9:41</span>
+                <ul data-pu-preview><li><div class="pu-note"><svg aria-hidden="true"><use href="#pu-logo"/></svg><div><small><b data-pu-out="source" data-empty="<?= $escaper->escapeHtmlAttr($view->getShopName()) ?>"><?= $escaper->escapeHtml($push['source']) ?></b><time><?= $escaper->escapeHtml(__('now')) ?></time></small><strong data-pu-out="title" data-empty="<?= $escaper->escapeHtmlAttr(__('Your title')) ?>"><?= $escaper->escapeHtml(__('Your title')) ?></strong><span data-pu-out="message" data-empty="<?= $escaper->escapeHtmlAttr(__('Your message')) ?>"><?= $escaper->escapeHtml(__('Your message')) ?></span></div></div></li></ul>
+            </div>
+            <figcaption><?= $escaper->escapeHtml(__('How it looks on your phone')) ?></figcaption>
+        </figure>
+    </div>
+</div>

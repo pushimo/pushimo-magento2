@@ -1,0 +1,102 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ *
+ * Website Health Check: the checks run on Pushimo, this card shows them.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+$health = $view->getHealth();
+?>
+<section class="pu-card pu-health<?php if ($health['locked']): ?> is-locked<?php endif; ?><?php if ($health['on']): ?> is-on<?php endif; ?>" data-pu-health<?php if ($health['locked']): ?> data-pu-upgrade tabindex="0" role="button" aria-haspopup="dialog" aria-label="<?= $escaper->escapeHtmlAttr(__('Website Health Check: see how to unlock it')) ?>"<?php endif; ?>>
+    <div class="pu-health__glow" aria-hidden="true"></div>
+    <header class="pu-health__head">
+        <span class="pu-health__icon"><svg class="pu-i" aria-hidden="true"><use href="#pu-heartbeat"/></svg></span>
+        <div class="pu-health__titles">
+            <h3><?= $escaper->escapeHtml(__('Website Health Check')) ?> <span class="pu-pro"><svg class="pu-i" aria-hidden="true"><use href="#pu-sparkle"/></svg>PRO</span></h3>
+            <p><?= $escaper->escapeHtml(__('Get instant notifications when your shop goes down or becomes unreachable. Take action before downtime costs you orders.')) ?></p>
+        </div>
+        <div class="pu-health__control">
+            <?php if ($health['locked']): ?>
+                <button type="button" class="pu-btn pu-btn--pro pu-what" data-pu-upgrade><svg class="pu-i" aria-hidden="true"><use href="#pu-info"/></svg><span><?= $escaper->escapeHtml(__('What is this?')) ?></span></button>
+            <?php else: ?>
+                <span class="pu-switch pu-switch--health"><input type="checkbox" role="switch" data-pu-check="enabled" aria-label="<?= $escaper->escapeHtmlAttr(__('Website Health Check')) ?>"<?php if ($health['on']): ?> checked<?php endif; ?><?= $health['ready'] && $view->canEdit() ? '' : ' disabled' ?>><span></span></span>
+            <?php endif; ?>
+        </div>
+    </header>
+
+    <div class="pu-health__status">
+        <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Status')) ?></span><strong><i class="pu-beat pu-beat--<?= $escaper->escapeHtmlAttr($health['state']) ?>"></i><?= $escaper->escapeHtml($health['status']) ?></strong></div>
+        <?php if ($health['locked']): ?>
+            <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Checks')) ?></span><strong><?= $escaper->escapeHtml(__('Every 5 minutes')) ?></strong></div>
+            <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Alerts')) ?></span><strong><?= $escaper->escapeHtml(__('Down and back up')) ?></strong></div>
+        <?php else: ?>
+            <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Last response time')) ?></span><strong><?= $escaper->escapeHtml($health['ms'] ? $health['ms'] . ' ms' : '–') ?></strong></div>
+            <?php if ($health['down_for']): ?>
+                <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Down for')) ?></span><strong><?= $escaper->escapeHtml($health['down_for']) ?></strong></div>
+            <?php else: ?>
+                <div class="pu-health__tile"><span><?= $escaper->escapeHtml(__('Checks')) ?></span><strong><?= $escaper->escapeHtml(__('Every 5 minutes')) ?></strong></div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($health['note']): ?>
+        <p class="pu-health__note"><span><?= $escaper->escapeHtml($health['note']) ?></span><?php if ($health['reconnect']): ?><button type="button" class="pu-btn pu-btn--ghost" data-pu-action="start"<?= $view->canEdit() ? '' : ' disabled' ?>><span><?= $escaper->escapeHtml(__('Connect again')) ?></span></button><?php endif; ?></p>
+    <?php endif; ?>
+
+    <div class="pu-collapse">
+        <ul class="pu-health__checks">
+            <?php foreach ($health['checks'] as $check): ?>
+                <li class="pu-health__check<?php if ($health['locked']): ?> is-locked<?php endif; ?>">
+                    <span class="pu-health__checkicon"><svg class="pu-i" aria-hidden="true"><use href="#pu-<?= $escaper->escapeHtmlAttr($check['icon']) ?>"/></svg></span>
+                    <div class="pu-health__checktext">
+                        <label for="pu-h-<?= $escaper->escapeHtmlAttr($check['key']) ?>"><?= $escaper->escapeHtml($check['title']) ?></label>
+                        <p><?= $escaper->escapeHtml($check['text']) ?></p>
+                        <?php if ($check['info']): ?><span class="pu-health__when<?php if (!$check['tone']): ?> is-muted<?php endif; ?>"><?php if ($check['tone']): ?><i class="pu-beat pu-beat--<?= $escaper->escapeHtmlAttr($check['tone']) ?>"></i><?php endif; ?><?= $escaper->escapeHtml($check['info']) ?> <?= $escaper->escapeHtml($check['name']) ?></span><?php endif; ?>
+                    </div>
+                    <?php if ($health['locked']): ?>
+                        <span class="pu-health__lock"><svg class="pu-i" aria-hidden="true"><use href="#pu-lock"/></svg>PRO</span>
+                    <?php else: ?>
+                        <span class="pu-switch"><input type="checkbox" role="switch" id="pu-h-<?= $escaper->escapeHtmlAttr($check['key']) ?>" data-pu-check="<?= $escaper->escapeHtmlAttr($check['key']) ?>"<?php if ($check['on']): ?> checked<?php endif; ?><?= $health['ready'] && $view->canEdit() ? '' : ' disabled' ?>><span></span></span>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <ul class="pu-health__perks">
+            <li><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><?= $escaper->escapeHtml(__('Checked from outside your server')) ?></li>
+            <li><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><?= $escaper->escapeHtml(__('High priority alerts, even in quiet hours')) ?></li>
+            <li><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><?= $escaper->escapeHtml(__('Back up alert when it recovers')) ?></li>
+            <li><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg><?= $escaper->escapeHtml(__('Not counted in your notifications')) ?></li>
+        </ul>
+    </div>
+    <button type="button" class="pu-more" data-pu-more="<?= $escaper->escapeHtmlAttr(__('Show less')) ?>" aria-expanded="false"><span><?= $escaper->escapeHtml(__('Show more')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-chevron-down"/></svg></button>
+</section>
+
+<?php if ($health['locked']): ?>
+    <dialog class="pu-upgrade" data-pu-dialog aria-labelledby="pu-upgrade-title">
+        <button type="button" class="pu-upgrade__close" data-pu-dialog-close aria-label="<?= $escaper->escapeHtmlAttr(__('Close')) ?>"><svg class="pu-i" aria-hidden="true"><use href="#pu-close"/></svg></button>
+        <div class="pu-upgrade__hero"><span class="pu-upgrade__icon"><svg class="pu-i" aria-hidden="true"><use href="#pu-heartbeat"/></svg></span><span class="pu-pro"><svg class="pu-i" aria-hidden="true"><use href="#pu-sparkle"/></svg>PRO</span></div>
+        <h2 id="pu-upgrade-title"><?= $escaper->escapeHtml(__('Know the moment your shop goes down')) ?></h2>
+        <p class="pu-upgrade__lede"><?= $escaper->escapeHtml(__('A shop that is down cannot warn you itself. Website Health Check watches it from outside, day and night, and tells you on your phone right away.')) ?></p>
+        <ul class="pu-upgrade__list">
+            <li><span class="pu-upgrade__tick"><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg></span><div><strong><?= $escaper->escapeHtml(__('Checked every 5 minutes')) ?></strong><span><?= $escaper->escapeHtml(__('From Pushimo, not from your server, so it works even when your hosting fails.')) ?></span></div></li>
+            <li><span class="pu-upgrade__tick"><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg></span><div><strong><?= $escaper->escapeHtml(__('Instant down alert')) ?></strong><span><?= $escaper->escapeHtml(__('High priority, confirmed twice so you are not woken up for nothing.')) ?></span></div></li>
+            <li><span class="pu-upgrade__tick"><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg></span><div><strong><?= $escaper->escapeHtml(__('Back up alert')) ?></strong><span><?= $escaper->escapeHtml(__('Know when your shop recovers and how long it was down.')) ?></span></div></li>
+            <li><span class="pu-upgrade__tick"><svg class="pu-i" aria-hidden="true"><use href="#pu-check"/></svg></span><div><strong><?= $escaper->escapeHtml(__('SSL and domain expiry reminders')) ?></strong><span><?= $escaper->escapeHtml(__('Days before your certificate or domain name expires, never after.')) ?></span></div></li>
+        </ul>
+        <div class="pu-upgrade__actions">
+            <a class="pu-btn pu-btn--pro pu-btn--lg" href="<?= $escaper->escapeUrl($view->getLink('pricing')) ?>" target="_blank" rel="noopener noreferrer"><span><?= $escaper->escapeHtml(__('See website plans')) ?></span><svg class="pu-i" aria-hidden="true"><use href="#pu-external"/></svg></a>
+            <button type="button" class="pu-upgrade__later" data-pu-dialog-close><?= $escaper->escapeHtml(__('Maybe later')) ?></button>
+        </div>
+        <p class="pu-upgrade__note"><?= $escaper->escapeHtml(__('1, 5 or 25 websites. It unlocks automatically after your purchase.')) ?></p>
+    </dialog>
+<?php endif; ?>

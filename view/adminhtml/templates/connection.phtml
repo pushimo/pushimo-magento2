@@ -1,0 +1,25 @@
+<?php
+/**
+ * Copyright © Pushimo. See LICENSE.md for license details.
+ */
+
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+use Pushimo\Notifications\ViewModel\Dashboard;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var Dashboard $view */
+$view = $block->getData('view_model');
+?>
+<div class="pu-card">
+    <h3><?= $escaper->escapeHtml(__('Connection')) ?></h3>
+    <dl class="pu-dl">
+        <dt><?= $escaper->escapeHtml(__('Shop')) ?></dt><dd><?= $escaper->escapeHtml($view->getShopHost()) ?></dd>
+        <dt><?= $escaper->escapeHtml(__('API key')) ?></dt><dd><code><?= $escaper->escapeHtml($view->getKeyHint()) ?></code></dd>
+        <dt><?= $escaper->escapeHtml(__('Status')) ?></dt><dd><?= /* @noEscape */ $block->fetchView((string) $block->getTemplateFile('Pushimo_Notifications::badge.phtml')) ?></dd>
+        <dt><?= $escaper->escapeHtml(__('Last checked')) ?></dt><dd><?php if ($view->getLastChecked() !== ''): ?><?= $escaper->escapeHtml($view->getLastChecked()) ?><?php else: ?>–<?php endif; ?><br><button type="button" class="pu-text" data-pu-action="refresh"><?= $escaper->escapeHtml(__('Check again')) ?></button></dd>
+    </dl>
+</div>
